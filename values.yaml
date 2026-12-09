@@ -328,16 +328,27 @@ automountServiceAccountToken: false
 
 # Pod-level security context. fsGroup: 33 ensures all mounted PVC volumes
 # are group-owned by www-data so Apache workers can write to them.
+# The container runs as www-data (uid/gid 33) and needs no root: the chown calls in the
+# scripts are skipped when not running as root. Apache listens on 8080, so no privileged port is needed.
 podSecurityContext:
   fsGroup: 33  # www-data
+  runAsNonRoot: true
+  runAsUser: 33
+  runAsGroup: 33
+  seccompProfile:
+    type: RuntimeDefault
 
 # Container-level security context, applied to all containers and init containers
-# (bootstrap, wait-bootstrap). Containers must run as root (uid 0)
-# because docker-entrypoint.sh calls chown inside setPermissions().
+# (bootstrap, wait-bootstrap). The defaults match the Pod Security Standard "restricted".
+# Running as root (uid 0) is still possible: set podSecurityContext.runAsUser to 0 and
+# runAsNonRoot to false; the scripts then chown the files as before.
 # Any container securityContext field can be set here, e.g. `readOnlyRootFilesystem: true`
 # (then writable paths need `extraVolumes`/`extraVolumeMounts`).
 securityContext:
   allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
 
 # enable this only if you have a metrics Extension installed!
 metrics:

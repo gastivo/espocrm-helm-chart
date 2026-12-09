@@ -39,8 +39,11 @@ else
   copyClientFiles
   # Only touch objects with wrong ownership: a recursive chown writes metadata
   # for every file, which is very slow on network volumes.
-  find "${CUSTOM_RESOURCE_LIST[@]}" \( ! -user www-data -o ! -group www-data \) \
-    -exec chown www-data:www-data {} +
+  # Only root can change ownership, so this is skipped when running as www-data.
+  if [ "$(id -u)" = "0" ]; then
+    find "${CUSTOM_RESOURCE_LIST[@]}" \( ! -user www-data -o ! -group www-data \) \
+      -exec chown www-data:www-data {} +
+  fi
 fi
 
 applyConfigEnv

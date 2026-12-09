@@ -23,6 +23,13 @@ set -euo pipefail
 set --
 source /usr/local/bin/docker-entrypoint.sh
 
+# The official setPermissions() runs `chown -R www-data:www-data` on data, custom and client/custom.
+# Only root can do that. As www-data the files are already usable (fsGroup), so make it a no-op
+# and let the install/migrate flow run unchanged.
+if [ "$(id -u)" != "0" ]; then
+  setPermissions() { :; }
+fi
+
 warnInsecureCredentials
 warnLegacyInstallation
 

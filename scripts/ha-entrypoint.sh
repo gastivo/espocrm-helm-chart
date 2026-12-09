@@ -12,7 +12,8 @@ PERMISSION_FIX=(
 "/var/www/html/custom/Espo/Modules"
 )
 
-if [ "${SKIP_CHOWN:-false}" != "true" ]; then
+# Only root can change ownership; as a non-root user the chown would only fail.
+if [ "${SKIP_CHOWN:-false}" != "true" ] && [ "$(id -u)" = "0" ]; then
   echo "info: Setting ownership for /var/www/html/custom to www-data"
   for dir in "${PERMISSION_FIX[@]}"; do
     if [ -d "$dir" ]; then
@@ -20,7 +21,7 @@ if [ "${SKIP_CHOWN:-false}" != "true" ]; then
     fi
   done
 else
-  echo "info: Skipping chown (SKIP_CHOWN=true)"
+  echo "info: Skipping chown (SKIP_CHOWN=true or not running as root)"
 fi
 
 echo "info: Executing: $*"

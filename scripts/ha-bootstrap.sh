@@ -150,8 +150,14 @@ else
   echo "info: No extensions path provided or directory does not exist. Skipping extension installation."
 fi
 
-echo "info: setting ownership of /var/www/html/custom..."
-chown -R www-data:www-data /var/www/html/custom
+# Only root can change ownership. Running as www-data (uid 33), the files are already
+# owned by that user, so there is nothing to do.
+if [ "$(id -u)" = "0" ]; then
+  echo "info: setting ownership of /var/www/html/custom..."
+  chown -R www-data:www-data /var/www/html/custom
+else
+  echo "info: not running as root, skipping chown of /var/www/html/custom"
+fi
 
 echo "info: EspoCRM bootstrap completed successfully."
 

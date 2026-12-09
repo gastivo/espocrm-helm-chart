@@ -23,6 +23,13 @@ set -euo pipefail
 set --
 source /usr/local/bin/docker-entrypoint.sh
 
+# The official setPermissions() runs `chown -R www-data:www-data` on data, custom and client/custom.
+# Only root can do that. As www-data the files are already usable (fsGroup), so make it a no-op
+# and let the install/migrate flow run unchanged.
+if [ "$(id -u)" != "0" ]; then
+  setPermissions() { :; }
+fi
+
 warnInsecureCredentials
 warnLegacyInstallation
 
@@ -39,8 +46,11 @@ else
   copyClientFiles
   # Only touch objects with wrong ownership: a recursive chown writes metadata
   # for every file, which is very slow on network volumes.
-  find "${CUSTOM_RESOURCE_LIST[@]}" \( ! -user www-data -o ! -group www-data \) \
-    -exec chown www-data:www-data {} +
+  # Only root can change ownership, so this is skipped when running as www-data.
+  if [ "$(id -u)" = "0" ]; then
+    find "${CUSTOM_RESOURCE_LIST[@]}" \( ! -user www-data -o ! -group www-data \) \
+      -exec chown www-data:www-data {} +
+  fi
 fi
 
 applyConfigEnv

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "enabledManagers": ["helm-values", "custom.regex"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^Chart\\.yaml$/"],
+      "matchStrings": ["appVersion: \"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "docker.io/espocrm/espocrm",
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchPackageNames": ["docker.io/espocrm/espocrm"],
+      "bumpVersions": [
+        {
+          "filePatterns": ["Chart.yaml"],
+          "matchStrings": ["(?m)^version: (?<version>\\d+\\.\\d+\\.\\d+)$"],
+          "bumpType": "minor"
+        },
+        {
+          "filePatterns": ["README.md"],
+          "matchStrings": ["espocrm --version (?<version>\\d+\\.\\d+\\.\\d+)"],
+          "bumpType": "minor"
+        }
+      ]
+    }
+  ]
+}

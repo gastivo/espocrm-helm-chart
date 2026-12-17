@@ -1,0 +1,16 @@
+changelog:
+  exclude:
+    authors:
+      - dependabot
+      - renovate
+  categories:
+    - title: Features
+      labels: [enhancement, feature]
+    - title: Fixes
+      labels: [bug, fix]
+    - title: Maintenance
+      labels: [chore, maintenance]
+    - title: Dependencies
+      labels: [dependencies]
+    - title: Other Changes
+      labels: ["*"]

@@ -304,6 +304,10 @@ daemon:
     memory_limit=512M
     max_execution_time=0
 
+websocket:
+  php_ini: |
+    memory_limit=256M
+
 bootstrap:
   php_ini: |
     memory_limit=-1  # Unlimited for large installations

@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
-  "enabledManagers": ["helm-values", "custom.regex"],
+  "enabledManagers": ["helm-values", "custom.regex", "github-actions"],
   "customManagers": [
     {
       "customType": "regex",

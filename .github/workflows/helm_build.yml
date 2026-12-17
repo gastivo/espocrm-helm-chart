@@ -16,9 +16,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-permissions:
-  contents: read
-  packages: write
+permissions: {}
 
 jobs:
   lint:
@@ -29,6 +27,9 @@ jobs:
   push_helm_chart:
     needs: lint
     runs-on: ubuntu-slim
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -46,3 +47,31 @@ jobs:
           CHART_VERSION=$(yq -r '.version' Chart.yaml)
           helm package .
           helm push ${CHART_NAME}-${CHART_VERSION}.tgz oci://ghcr.io/${{ github.repository_owner }}/helm-charts
+
+  release:
+    needs: push_helm_chart
+    runs-on: ubuntu-slim
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Create tag and GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TAG="v$(yq -r '.version' Chart.yaml)"
+          rc=0
+          git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null || rc=$?
+          if [ "$rc" -eq 0 ]; then
+            echo "Tag ${TAG} already exists, skipping tag and release."
+            exit 0
+          elif [ "$rc" -ne 2 ]; then
+            echo "Could not query tags (exit ${rc})." >&2
+            exit "$rc"
+          fi
+          gh api "repos/${GH_REPO}/git/refs" -f ref="refs/tags/${TAG}" -f sha="${GITHUB_SHA}" >/dev/null
+          gh release create "${TAG}" --verify-tag --title "${TAG}" --generate-notes
+          echo "Created tag and release ${TAG} on ${GITHUB_SHA}."

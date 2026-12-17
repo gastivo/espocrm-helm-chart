@@ -19,7 +19,7 @@ The chart deploys three separate deployments:
 ## Installation
 
 ```bash
-helm upgrade --install espocrm oci://ghcr.io/gastivo/helm-charts/espocrm:2.0.0 -n espocrm --create-namespace
+helm upgrade --install espocrm oci://ghcr.io/gastivo/helm-charts/espocrm --version 2.4.1 -n espocrm --create-namespace
 ```
 
 ## Configuration
@@ -303,6 +303,10 @@ daemon:
   php_ini: |
     memory_limit=512M
     max_execution_time=0
+
+websocket:
+  php_ini: |
+    memory_limit=256M
 
 bootstrap:
   php_ini: |

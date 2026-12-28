@@ -19,7 +19,7 @@ The chart deploys three separate deployments:
 ## Installation
 
 ```bash
-helm upgrade --install espocrm oci://ghcr.io/gastivo/helm-charts/espocrm --version 2.5.0 -n espocrm --create-namespace
+helm upgrade --install espocrm oci://ghcr.io/gastivo/helm-charts/espocrm --version 2.6.0 -n espocrm --create-namespace
 ```
 
 ## Configuration

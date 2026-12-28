@@ -3,7 +3,7 @@ fullnameOverride: ""
 
 image:
   repository: docker.io/espocrm/espocrm
-  tag: 10.1.7
+  tag: 10.1.10
 
 logging:
   level: DEBUG # DEBUG,NOTICE,WARNING,INFO,ERROR,CRITICAL
